@@ -1,8 +1,15 @@
 const errorHandler = (err, req, res, next) => {
+  // Avoid logging full objects that might contain headers or secrets.
   console.error('Error:', err.message);
 
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
+
+  // CORS rejection from the origin callback
+  if (message.startsWith('Not allowed by CORS')) {
+    statusCode = 403;
+    message = 'Not allowed by CORS';
+  }
 
   // Mongoose duplicate key
   if (err.code === 11000) {
@@ -34,6 +41,7 @@ const errorHandler = (err, req, res, next) => {
       .join(', ');
   }
 
+  // Never expose stack traces or internal details in production
   res.status(statusCode).json({
     success: false,
     message,

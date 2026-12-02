@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" role="img" aria-labelledby="title desc">
+  <title id="title">IFAS Employee Management System — AWS 3-Tier Architecture (us-east-1)</title>
+  <desc id="desc">
+    Admin browser loads React SPA from S3 bucket ifas-s3-bucket-testing over HTTP,
+    calls Elastic Beanstalk Ifas-app-sys-env Express API over HTTP with JWT via ALB,
+    and the API connects to MongoDB 7 on EC2 ifas-mongo at 172.31.21.87 port 27017 in the default VPC.
+    CloudFront is not deployed.
+  </desc>
+
+  <defs>
+    <filter id="cardShadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#232F3E" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#545B64"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C45500"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4E89"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1D6F42"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1100" height="720" fill="#F7F8FA"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1100" height="64" fill="#232F3E"/>
+  <text x="28" y="28" fill="#FFFFFF" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">IFAS Employee Management System</text>
+  <text x="28" y="48" fill="#D5DBDB" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">AWS 3-Tier Architecture · Region us-east-1 · As deployed (no CloudFront)</text>
+  <text x="1072" y="38" fill="#AAB7B8" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="end">HTTP endpoints</text>
+
+  <!-- Legend -->
+  <g font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">
+    <rect x="28" y="78" width="14" height="14" rx="2" fill="#FFF3E6" stroke="#EC7211" stroke-width="1.5"/>
+    <text x="48" y="89" fill="#16191F">Presentation</text>
+    <rect x="150" y="78" width="14" height="14" rx="2" fill="#E8F0FE" stroke="#2E73B8" stroke-width="1.5"/>
+    <text x="170" y="89" fill="#16191F">Application</text>
+    <rect x="268" y="78" width="14" height="14" rx="2" fill="#E8F6EE" stroke="#1D6F42" stroke-width="1.5"/>
+    <text x="288" y="89" fill="#16191F">Data</text>
+    <line x1="380" y1="85" x2="410" y2="85" stroke="#545B64" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="418" y="89" fill="#16191F">Data / control flow</text>
+  </g>
+
+  <!-- Admin Browser -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="120" width="200" height="88" rx="8" fill="#FFFFFF" stroke="#687078" stroke-width="1.5"/>
+  </g>
+  <text x="128" y="148" text-anchor="middle" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Admin Browser</text>
+  <text x="128" y="168" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Loads SPA from S3</text>
+  <text x="128" y="186" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Calls EB API with JWT</text>
+
+  <!-- Tier 1 Presentation -->
+  <g>
+    <rect x="280" y="110" width="300" height="200" rx="10" fill="#FFF8F0" stroke="#EC7211" stroke-width="2"/>
+    <rect x="280" y="110" width="300" height="34" rx="10" fill="#EC7211"/>
+    <rect x="280" y="128" width="300" height="16" fill="#EC7211"/>
+    <text x="430" y="132" text-anchor="middle" fill="#FFFFFF" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Tier 1 — Presentation</text>
+
+    <g filter="url(#cardShadow)">
+      <rect x="304" y="162" width="252" height="120" rx="8" fill="#FFFFFF" stroke="#C45500" stroke-width="1.5"/>
+    </g>
+    <text x="430" y="188" text-anchor="middle" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Amazon S3</text>
+    <text x="430" y="208" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Static website hosting</text>
+    <text x="430" y="228" text-anchor="middle" fill="#16191F" font-family="Consolas, Menlo, monospace" font-size="11">ifas-s3-bucket-testing</text>
+    <text x="430" y="248" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">React + Vite production build</text>
+    <text x="430" y="268" text-anchor="middle" fill="#C45500" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">No CloudFront</text>
+  </g>
+
+  <!-- Default VPC boundary -->
+  <rect x="28" y="340" width="1044" height="300" rx="12" fill="#F0F4F8" stroke="#232F3E" stroke-width="1.75" stroke-dasharray="7 5"/>
+  <text x="48" y="364" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Default VPC · us-east-1</text>
+  <text x="48" y="382" fill="#687078" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">EB instances and ifas-mongo · subnet privacy not asserted</text>
+
+  <!-- Tier 2 Application -->
+  <g>
+    <rect x="48" y="400" width="520" height="220" rx="10" fill="#F3F8FD" stroke="#2E73B8" stroke-width="2"/>
+    <rect x="48" y="400" width="520" height="34" rx="10" fill="#2E73B8"/>
+    <rect x="48" y="418" width="520" height="16" fill="#2E73B8"/>
+    <text x="308" y="422" text-anchor="middle" fill="#FFFFFF" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Tier 2 — Application</text>
+
+    <!-- ALB -->
+    <g filter="url(#cardShadow)">
+      <rect x="72" y="456" width="200" height="140" rx="8" fill="#FFFFFF" stroke="#1D4E89" stroke-width="1.5"/>
+    </g>
+    <text x="172" y="484" text-anchor="middle" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Application Load Balancer</text>
+    <text x="172" y="506" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Listener HTTP :80</text>
+    <text x="172" y="526" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Health check: /health</text>
+    <text x="172" y="546" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Matcher HTTP 200</text>
+    <text x="172" y="570" text-anchor="middle" fill="#1D4E89" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">SG entry from Internet :80</text>
+
+    <!-- EB -->
+    <g filter="url(#cardShadow)">
+      <rect x="316" y="456" width="228" height="140" rx="8" fill="#FFFFFF" stroke="#1D4E89" stroke-width="1.5"/>
+    </g>
+    <text x="430" y="480" text-anchor="middle" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Elastic Beanstalk</text>
+    <text x="430" y="498" text-anchor="middle" fill="#16191F" font-family="Consolas, Menlo, monospace" font-size="10">ifas-app-sys</text>
+    <text x="430" y="514" text-anchor="middle" fill="#16191F" font-family="Consolas, Menlo, monospace" font-size="10">Ifas-app-sys-env</text>
+    <text x="430" y="534" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Node.js 26 · Amazon Linux 2023</text>
+    <text x="430" y="552" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Express · JWT · Employee CRUD</text>
+    <text x="430" y="574" text-anchor="middle" fill="#1D4E89" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">SG-EB · PORT from env</text>
+  </g>
+
+  <!-- Tier 3 Data -->
+  <g>
+    <rect x="600" y="400" width="448" height="220" rx="10" fill="#F0F7F2" stroke="#1D6F42" stroke-width="2"/>
+    <rect x="600" y="400" width="448" height="34" rx="10" fill="#1D6F42"/>
+    <rect x="600" y="418" width="448" height="16" fill="#1D6F42"/>
+    <text x="824" y="422" text-anchor="middle" fill="#FFFFFF" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Tier 3 — Data</text>
+
+    <g filter="url(#cardShadow)">
+      <rect x="628" y="456" width="392" height="140" rx="8" fill="#FFFFFF" stroke="#147A40" stroke-width="1.5"/>
+    </g>
+    <text x="824" y="482" text-anchor="middle" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">EC2 · ifas-mongo</text>
+    <text x="824" y="504" text-anchor="middle" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">MongoDB 7.0.48 · Authentication enabled</text>
+    <text x="824" y="524" text-anchor="middle" fill="#16191F" font-family="Consolas, Menlo, monospace" font-size="11">172.31.21.87:27017</text>
+    <text x="824" y="544" text-anchor="middle" fill="#16191F" font-family="Consolas, Menlo, monospace" font-size="11">DB appdb · collections users, employees</text>
+    <text x="824" y="568" text-anchor="middle" fill="#1D6F42" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">SG-Mongo: inbound 27017 from SG-EB only</text>
+  </g>
+
+  <!-- Env vars note card -->
+  <g filter="url(#cardShadow)">
+    <rect x="640" y="120" width="432" height="190" rx="8" fill="#FFFFFF" stroke="#687078" stroke-width="1.5"/>
+  </g>
+  <text x="856" y="148" text-anchor="middle" fill="#232F3E" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Configuration names (no values)</text>
+  <text x="660" y="176" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">EB env: MONGODB_URI · JWT_SECRET · JWT_EXPIRES_IN</text>
+  <text x="660" y="196" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">EB env: CORS_ORIGIN · NODE_ENV · PORT (injected)</text>
+  <text x="660" y="216" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Frontend build: VITE_API_URL</text>
+  <text x="660" y="244" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">API URL (HTTP):</text>
+  <text x="660" y="264" fill="#16191F" font-family="Consolas, Menlo, monospace" font-size="10">Ifas-app-sys-env.eba-3mjnyki4.us-east-1.elasticbeanstalk.com</text>
+  <text x="660" y="288" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Auth: Bearer JWT on /api/employees · /api/auth/me</text>
+
+  <!-- Flows -->
+  <!-- Browser -> S3 -->
+  <path d="M228 150 C250 150, 260 210, 280 210" fill="none" stroke="#C45500" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="236" y="138" fill="#C45500" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">1. HTTP SPA</text>
+
+  <!-- Browser -> ALB (direct API) -->
+  <path d="M128 208 L128 456" fill="none" stroke="#1D4E89" stroke-width="2.25" marker-end="url(#arrowBlue)"/>
+  <text x="136" y="300" fill="#1D4E89" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">2. HTTP REST + JWT</text>
+  <text x="136" y="316" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10">/api/auth · /api/employees · /api/health</text>
+
+  <!-- ALB -> EB -->
+  <path d="M272 526 L316 526" fill="none" stroke="#1D4E89" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="278" y="516" fill="#1D4E89" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10">forward</text>
+
+  <!-- EB -> Mongo -->
+  <path d="M544 526 L628 526" fill="none" stroke="#1D6F42" stroke-width="2.25" marker-end="url(#arrowGreen)"/>
+  <text x="552" y="512" fill="#1D6F42" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600">3. MONGODB_URI</text>
+  <text x="558" y="548" fill="#545B64" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="10">TCP 27017</text>
+
+  <!-- Footer -->
+  <text x="550" y="700" text-anchor="middle" fill="#687078" font-family="Amazon Ember, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Employee create path: Admin → React (S3) → Express API (EB/ALB) → Mongoose → MongoDB appdb.employees → JSON → React UI</text>
+</svg>

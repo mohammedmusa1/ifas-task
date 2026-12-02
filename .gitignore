@@ -12,3 +12,5 @@ coverage/
 .elasticbeanstalk/
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
+ifas-backend-eb.zip
+backend/ifas-backen.zip.zip

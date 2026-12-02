@@ -2,71 +2,69 @@
 
 A production-ready **3-tier Employee Management System** built for an AWS architecture interview assignment.
 
-| Tier | Role | Stack | AWS target |
-|------|------|-------|------------|
-| **1** | Presentation | React · Vite · Tailwind CSS | Amazon S3 + CloudFront |
-| **2** | Application | Node.js · Express · JWT | Elastic Beanstalk + ALB |
-| **3** | Data | MongoDB · Mongoose | MongoDB Atlas / private EC2 |
+| Tier | Role | Stack | Deployed AWS target (us-east-1) |
+|------|------|-------|----------------------------------|
+| **1** | Presentation | React · Vite · Tailwind CSS | Amazon S3 static website (`ifas-s3-bucket-testing`) — **no CloudFront** |
+| **2** | Application | Node.js 26 · Express · JWT | Elastic Beanstalk `ifas-app-sys` / `Ifas-app-sys-env` (+ ALB) |
+| **3** | Data | MongoDB 7 · Mongoose | EC2 `ifas-mongo` (`172.31.21.87:27017`, database `appdb`) |
 
-> This repository contains **application source code only**. It does not create AWS resources or include Terraform, Docker, Kubernetes, Jenkins, or CI/CD pipelines.
+> This repository contains **application source code only**. It does not create AWS resources or include Terraform, Docker, Kubernetes, Jenkins, or CI/CD pipelines.  
+> Detailed architecture: [`docs/architecture.md`](docs/architecture.md) · diagram: [`docs/architecture.svg`](docs/architecture.svg)
 
 ---
 
 ## Architecture diagram
 
+Deployed topology (actual resources). Endpoints use **HTTP** as currently configured. CloudFront is **not** deployed.
+
 ```mermaid
 flowchart TB
-  subgraph Users["Users"]
-    Browser["Admin Browser"]
+  Browser["Admin Browser"]
+
+  subgraph Tier1["Tier 1 — Presentation"]
+    S3["Amazon S3 static website<br/>ifas-s3-bucket-testing<br/>React + Vite build"]
   end
 
-  subgraph Tier1["Tier 1 — Presentation Layer"]
-    CF["Amazon CloudFront"]
-    S3["Amazon S3<br/>React Static Build"]
+  subgraph VPC["Default VPC · us-east-1"]
+    subgraph Tier2["Tier 2 — Application"]
+      ALB["Application Load Balancer<br/>HTTP :80"]
+      EB["Elastic Beanstalk<br/>ifas-app-sys / Ifas-app-sys-env<br/>Node.js 26 · Amazon Linux 2023<br/>Express REST + JWT"]
+    end
+
+    subgraph Tier3["Tier 3 — Data"]
+      Mongo["EC2 ifas-mongo<br/>MongoDB 7.0.48<br/>172.31.21.87:27017<br/>DB: appdb<br/>collections: users, employees"]
+    end
   end
 
-  subgraph Tier2["Tier 2 — Application Layer"]
-    ALB["Application Load Balancer<br/>(Public Subnet)"]
-    EB["Elastic Beanstalk<br/>Node.js / Express API<br/>(Private Subnet)"]
-  end
-
-  subgraph Tier3["Tier 3 — Data Layer"]
-    DB["MongoDB Atlas<br/>or MongoDB on Private EC2"]
-  end
-
-  Browser -->|"HTTPS"| CF
-  CF --> S3
-  Browser -->|"REST API / JWT"| ALB
-  ALB --> EB
-  EB -->|"MONGODB_URI (TLS)"| DB
+  Browser -->|"HTTP — load SPA"| S3
+  Browser -->|"HTTP REST + Bearer JWT<br/>/api/auth · /api/employees · /api/health"| ALB
+  ALB -->|"forward to Node process.env.PORT"| EB
+  EB -->|"MONGODB_URI → :27017<br/>SG: EB only"| Mongo
 ```
 
 ### Networking & security model
 
 ```mermaid
 flowchart LR
-  subgraph Public["Public Subnets"]
-    ALB2["ALB"]
-    FE["S3 / CloudFront"]
-  end
+  Browser["Admin Browser"]
+  S3["S3 website<br/>ifas-s3-bucket-testing"]
+  ALB["ALB :80"]
+  EB["EB instances<br/>SG-EB"]
+  Mongo["ifas-mongo<br/>SG-Mongo<br/>172.31.21.87:27017"]
 
-  subgraph Private["Private Subnets"]
-    API["Elastic Beanstalk<br/>Backend Instances"]
-    MG["MongoDB<br/>(if self-hosted)"]
-  end
-
-  FE -.->|"Static assets"| Browser2["Users"]
-  Browser2 -->|"443"| ALB2
-  ALB2 -->|"Node port"| API
-  API -->|"27017 / Atlas TLS"| MG
-  API -->|"Outbound TLS"| Atlas["MongoDB Atlas"]
+  Browser -->|"HTTP static assets"| S3
+  Browser -->|"HTTP API + JWT"| ALB
+  ALB --> EB
+  EB -->|"27017 from SG-EB only"| Mongo
 ```
 
-**Security groups (intended):**
+**Security groups (deployed intent):**
 
-1. ALB SG — allow `443/80` from the internet  
-2. Backend SG — allow app port only from ALB SG  
-3. MongoDB SG — allow `27017` only from Backend SG (or Atlas IP allowlist / Private Endpoint)
+1. **ALB / EB public entry** — allow inbound **HTTP :80** from the internet to the environment URL  
+2. **Elastic Beanstalk instance SG (`SG-EB`)** — allow application traffic from the load balancer  
+3. **MongoDB SG (`SG-Mongo` on `ifas-mongo`)** — allow inbound **27017** **only** from the Elastic Beanstalk security group (not public)
+
+**Environment variable names (values never committed):** `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `NODE_ENV`, `PORT` (injected by EB), `VITE_API_URL` (frontend build-time)
 
 ---
 
@@ -98,6 +96,9 @@ flowchart LR
 
 ```text
 ifas-task/
+├── docs/
+│   ├── architecture.md       # As-deployed 3-tier architecture
+│   └── architecture.svg      # AWS architecture diagram
 ├── frontend/                 # React SPA (Vite)
 │   ├── src/
 │   │   ├── api/              # Axios client + API helpers
@@ -255,10 +256,25 @@ mongodb+srv://<user>:<password>@<cluster>.mongodb.net/employee_management?retryW
 
 5. Store as `MONGODB_URI` in local `.env` or Elastic Beanstalk environment properties  
 
-### Option B — MongoDB on private EC2
-- Place the instance in a **private subnet**  
-- Allow inbound `27017` **only** from the backend security group  
-- Connection example: `mongodb://user:pass@<private-ip>:27017/employee_management?authSource=admin`  
+### Option B — MongoDB on EC2 (this deployment)
+
+| Item | Value |
+|------|--------|
+| Instance name | `ifas-mongo` |
+| Engine | MongoDB **7.0.48** |
+| Private IP | `172.31.21.87` |
+| Port | `27017` |
+| Database | `appdb` |
+| Collections | `users`, `employees` |
+| Network | Default VPC, **us-east-1** |
+| Auth | Enabled (credentials via `MONGODB_URI` only) |
+| Inbound | **27017** from Elastic Beanstalk SG only |
+
+Connection pattern (placeholder — never commit real passwords):
+
+```text
+mongodb://<username>:<password>@172.31.21.87:27017/appdb?authSource=admin
+```
 
 The database must **not** be publicly reachable.
 
@@ -266,22 +282,22 @@ The database must **not** be publicly reachable.
 
 ## AWS deployment preparation
 
-These steps are for interview documentation / manual deployment. This repo does **not** automate them.
+These steps are for interview documentation / manual deployment. This repo does **not** automate them. See [`docs/architecture.md`](docs/architecture.md) for the as-deployed diagram.
 
 ### Backend → Elastic Beanstalk
 1. Deploy the `backend/` app (`package.json` start script + `Procfile`: `web: node server.js`)  
-2. Port binding uses `process.env.PORT || 8080`  
+2. Port binding uses `process.env.PORT` (fallback `8080`), host `0.0.0.0`  
 3. Configure environment properties: `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV=production`  
-4. Place instances in **private subnets** behind an **Application Load Balancer**  
-5. Enable Auto Scaling  
-6. Health check path: `/api/health`  
+4. Application: `ifas-app-sys` · Environment: `Ifas-app-sys-env` · Platform: Node.js 26 on Amazon Linux 2023  
+5. Environment URL (HTTP): `http://Ifas-app-sys-env.eba-3mjnyki4.us-east-1.elasticbeanstalk.com`  
+6. Health check path: `/health` (also `/api/health` for readiness details)
 
-### Frontend → S3 + CloudFront
-1. Set `VITE_API_URL` to your HTTPS API URL  
-2. Run `npm run build` and upload `frontend/dist` to S3  
-3. Serve via CloudFront  
-4. SPA routing: CloudFront custom errors `403`/`404` → `/index.html` (HTTP 200)  
-5. Set backend `CORS_ORIGIN` to the CloudFront domain  
+### Frontend → Amazon S3 static website (no CloudFront)
+1. Set `VITE_API_URL` to the EB HTTP API base, e.g. `http://Ifas-app-sys-env.eba-3mjnyki4.us-east-1.elasticbeanstalk.com/api`  
+2. Run `npm run build` and upload `frontend/dist` to bucket **`ifas-s3-bucket-testing`**  
+3. Enable S3 static website hosting  
+4. Set backend `CORS_ORIGIN` to the S3 website origin (exact browser origin; no wildcard with credentials)  
+5. **CloudFront is not used** in this deployment (optional future hardening for HTTPS/CDN)
 
 ---
 
